@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>To-Do List App</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #fafffa;
+    }
+    .orange { color: orange !important; }
+    .green { color: #19af4b !important; }
+    .green-bg {
+      background: #19af4b !important;
+      color: #fff !important;
+    }
+    nav.navbar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.4em 1em;
+      background: #fff;
+      box-shadow: 0 2px 16px 0 rgba(16,150,100,0.07);
+      position: relative;
+      z-index: 10;
+      min-height: 56px;
+    }
+    .navbar-left, .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.7em;
+      position: relative;
+    }
+    .back-icon-btn, .back-to-main-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      margin-right: 10px;
+      margin-left: 0;
+      display: none;
+      align-items: center;
+    }
+    .back-icon-btn.visible, .back-to-main-btn.visible {
+      display: flex;
+    }
+    .back-icon {
+      width: 38px;
+      height: 38px;
+      display: block;
+      filter: drop-shadow(0 0 0 orange);
+      margin-right: 2px;
+      vertical-align: middle;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 2em;
+      padding: 0.18em 0.25em;
+      border-radius: 0.4em;
+      transition: background 0.18s;
+      display: flex;
+      align-items: center;
+    }
+    .icon-btn.green:active,
+    .icon-btn.green:focus {
+      background: #e8fde7;
+    }
+    .material-icons { font-size: 2em !important; vertical-align: middle; }
+    .search-icon { font-size: 1.65em !important; }
+    .search-box {
+      border: 1px solid #19af4b;
+      color: #19af4b;
+      background: #ebffed;
+      padding: 0.4em 1em;
+      border-radius: 0.5em;
+      outline: none;
+      font-size: 1em;
+      width: 130px;
+    }
+    .search-box::placeholder { color: #19af4b88; }
+    .search-box:focus {
+      background: #f3fff5;
+      border: 1.5px solid #168d3e;
+    }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      left: 10px;
+      top: 48px;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 0.5em;
+      box-shadow: 0 6px 24px 0 rgba(0,0,0,0.08);
+      z-index: 99;
+      min-width: 180px;
+      padding: 0.7em 0.7em 0.4em 0.7em;
+    }
+    .dropdown-menu.open { display: block; }
+    .dropdown-menu .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 0.44em;
+      padding: 0.5em 0.3em;
+      background: none;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      width: 100%;
+      color: #168d3e;
+      font-size: 1em;
+    }
+    .dropdown-menu .dropdown-item:hover {
+      background: #e3ffe1;
+      font-weight: bold;
+    }
+    .dropdown-login {
+      display: none;
+      position: absolute;
+      right: 10px;
+      top: 56px;
+      background: #19af4b;
+      border: 1px solid #ddd;
+      border-radius: 0.5em;
+      box-shadow: 0 6px 24px 0 rgba(0,0,0,0.09);
+      z-index: 99;
+      min-width: 140px;
+      padding: 0.6em 1em;
+    }
+    .dropdown-login.open { display: block; }
+    .dropdown-login .dropdown-item {
+      background: #19af4b;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      padding: 0.6em 0 0.3em 0;
+      font-size: 1.07em;
+      border-radius: 4px;
+      margin-bottom: 4px;
+      transition: background 0.13s;
+    }
+    .dropdown-login .dropdown-item:hover,
+    .dropdown-login .dropdown-item.active {
+      background: #13c63e;
+      color: #fff !important;
+      font-weight: bold;
+    }
+    .center-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 3.5rem;
+      margin-bottom: 2em;
+    }
+    .to-do-title {
+      font-size: 4.6em;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      margin: 0.55em 0 0.77em 0;
+      text-align: center;
+      color: orange !important;
+      line-height: 1.2em;
+    }
+    .center-img.main-image {
+      width: 340px;
+      max-width: 96vw;
+      border-radius: 1.1em;
+      margin: 1.5em 0 1em 0;
+      box-shadow: 0 10px 40px 0 rgba(19,175,75,0.10);
+    }
+    .get-started-btn {
+      padding: 0.7em 2.7em;
+      border: none;
+      border-radius: 0.7em;
+      font-size: 1.39em;
+      font-weight: 700;
+      background: #19af4b;
+      color: #fff;
+      letter-spacing: 1.1px;
+      cursor: pointer;
+      transition: background 0.18s;
+      margin-bottom: 1.7em;
+      margin-top: 1em;
+    }
+    .get-started-btn:hover {
+      background: #13c63e;
+    }
+    .todo-list-content {
+      display: none;
+      max-width: 420px;
+      margin: 2em auto 0 auto;
+      background: #fff;
+      border-radius: 1.2em;
+      padding: 2em 2em 1.8em 2em;
+      box-shadow: 0 8px 35px 0 rgba(16,120,80,0.13);
+    }
+    .todo-list-content h2 {
+      color: orange;
+      font-size: 3em;
+      text-align: center;
+      margin-bottom: 1em;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+    #todo-form {
+      display: flex;
+      gap: 0.44em;
+      margin-bottom: 1em;
+    }
+    #todo-input {
+      flex: 2;
+      padding: 0.45em 0.8em;
+      border: 1.5px solid #19af4b;
+      border-radius: 0.5em;
+      outline: none;
+      font-size: 1em;
+    }
+    #todo-form button {
+      flex: 1;
+      background: #19af4b;
+      color: #fff;
+      border: none;
+      border-radius: 0.5em;
+      padding: 0.5em 0.8em;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.13s;
+    }
+    #todo-form button:hover {
+      background: #13c63e;
+    }
+    #todo-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1em 0;
+    }
+    #todo-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 1.07em;
+      padding: 0.6em 0.3em;
+      border-bottom: 1px solid #eaeaea;
+    }
+    #todo-list li.completed .task-text {
+      text-decoration: line-through;
+      color: #aaaaaa;
+    }
+    .todo-btns { display: flex; gap: 0.38em; }
+    .todo-btns button {
+      background: none;
+      border: none;
+      color: #19af4b;
+      font-size: 1.15em;
+      cursor: pointer;
+    }
+    #clear-completed {
+      background: #19af4b;
+      color: #fff;
+      border: none;
+      border-radius: 0.5em;
+      padding: 0.5em 1em;
+      font-size: 1em;
+      cursor: pointer;
+      float: right;
+      font-weight: bold;
+      margin-top: 0.5em;
+    }
+    /* Login & Signup overlay form */
+    .overlay-panel {
+      display: none;
+      position: fixed;
+      left: 0; top: 0;
+      min-height: 100vh;
+      width: 100vw;
+      background: rgba(34,37,48,0.17);
+      z-index: 9999;
+      align-items: flex-start;
+      justify-content: center;
+      flex-direction: column;
+    }
+    .overlay-panel.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .form-box {
+      background:#fff;
+      margin: 3em auto 0 auto;
+      padding: 2em 2em 1.5em 2em;
+      border-radius: 1em;
+      box-shadow: 0 10px 40px 0 rgba(10,175,90,0.18);
+      min-width: 320px;
+      max-width: 98vw;
+      position: relative;
+    }
+    .form-box .form-title {
+      color: orange;
+      font-size: 2.2em;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 1.2em;
+    }
+    .form-close-btn {
+      position: absolute;
+      top: 0.2em; left: 0.6em;
+      background: none;
+      border: none;
+      font-size: 2em;
+      color: orange;
+      cursor: pointer;
+    }
+    .form-content input {
+      width: 100%;
+      margin-bottom: 1em;
+      padding: 0.59em 1em;
+      border: 1.2px solid #19af4b;
+      border-radius: 0.4em;
+      outline: none;
+      font-size: 1em;
+    }
+    .form-content button {
+      width: 100%;
+      background: #19af4b;
+      color: #fff;
+      border: none;
+      border-radius: 0.4em;
+      font-size: 1.1em;
+      font-weight: bold;
+      padding: 0.6em 0;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+    .form-content button:hover { background: #13c63e; }
+    @media (max-width:600px) {
+      .to-do-title {font-size: 2.7em;}
+      .main-image {width: 98vw;}
+      .todo-list-content {padding: 1.1em 0.7em;}
+      .todo-list-content h2 {font-size: 1.6em;}
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-left" id="nav-left">
+      <button id="menu-btn" class="icon-btn green" aria-label="Open Menu">
+        <span class="material-icons">menu</span>
+      </button>
+      <div class="dropdown-menu" id="menu-dropdown">
+        <button id="copilot-btn" class="dropdown-item" type="button">
+          <span class="material-icons green">smart_toy</span> Copilot
+        </button>
+      </div>
+      <span class="material-icons green search-icon">search</span>
+      <input type="text" class="search-box green" placeholder="Search..."/>
+      <button id="back-btn" class="back-icon-btn" title="Back" style="display:none;">
+        <img src="https://cdn-icons-png.flaticon.com/512/3114/3114883.png" alt="Back" class="back-icon" />
+      </button>
+    </div>
+    <div class="navbar-right">
+      <button id="login-btn" class="icon-btn green" aria-label="Login">
+        <span class="material-icons green">person</span>
+      </button>
+      <div class="dropdown-login" id="login-dropdown">
+        <button class="dropdown-item green-bg" id="login-btn-menu" type="button">Login</button>
+        <button class="dropdown-item green-bg" id="signup-btn-menu" type="button">Sign Up</button>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <div class="center-content" id="landing-content">
+      <h1 class="to-do-title orange">To-do List</h1>
+      <img src="https://static.vecteezy.com/system/resources/previews/024/644/375/non_2x/cute-to-do-list-template-with-fried-eggs-kawaii-and-funny-design-of-daily-planner-schedule-or-checklist-perfect-for-planning-memo-notes-and-self-organization-hand-drawn-illustration-vector.jpg" alt="To do list cute" class="main-image center-img">
+      <button class="get-started-btn green-bg" id="get-started-btn">Get Started</button>
+    </div>
+    <div class="todo-list-content" id="todo-list-content">
+      <h2 class="orange">To-do List</h2>
+      <form id="todo-form">
+        <input type="text" id="todo-input" placeholder="Add a new task..." required>
+        <button type="submit" class="green-bg">Add</button>
+      </form>
+      <ul id="todo-list"></ul>
+      <button id="clear-completed" class="green-bg">Clear Completed</button>
+    </div>
+    <!-- LOGIN PAGE -->
+    <div class="overlay-panel" id="login-page">
+      <div class="form-box">
+        <button class="form-close-btn" type="button" id="close-login">&larr;</button>
+        <div class="form-title">Login</div>
+        <form class="form-content" id="login-page-form">
+          <input type="text" placeholder="Username" required>
+          <input type="password" placeholder="Password" required>
+          <button type="submit" class="green-bg">Login</button>
+        </form>
+      </div>
+    </div>
+    <!-- SIGNUP PAGE -->
+    <div class="overlay-panel" id="signup-page">
+      <div class="form-box">
+        <button class="form-close-btn" type="button" id="close-signup">&larr;</button>
+        <div class="form-title">Sign Up</div>
+        <form class="form-content" id="signup-page-form">
+          <input type="text" placeholder="Username" required>
+          <input type="email" placeholder="Email" required>
+          <input type="password" placeholder="Password" required>
+          <button type="submit" class="green-bg">Sign Up</button>
+        </form>
+      </div>
+    </div>
+  </main>
+  <script>
+    // MENU
+    const menuBtn = document.getElementById('menu-btn');
+    const menuDropdown = document.getElementById('menu-dropdown');
+    const copilotTabBtn = document.getElementById('copilot-btn');
+    menuDropdown.classList.remove('open');
+    menuBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      menuDropdown.classList.toggle('open');
+    });
+    document.body.addEventListener('click', function(){
+      menuDropdown.classList.remove('open');
+    });
+    menuDropdown.addEventListener('click', e => e.stopPropagation());
+    copilotTabBtn.addEventListener('click', function(e){
+      e.stopPropagation();
+      window.open('https://copilot.microsoft.com/', '_blank');
+    });
+
+    // LOGIN DROPDOWN
+    const loginBtn = document.getElementById('login-btn');
+    const loginDropdown = document.getElementById('login-dropdown');
+    const loginMenuBtn = document.getElementById('login-btn-menu');
+    const signupMenuBtn = document.getElementById('signup-btn-menu');
+    loginDropdown.classList.remove('open');
+    loginBtn.addEventListener('click', function(e){
+      e.stopPropagation();
+      loginDropdown.classList.toggle('open');
+    });
+    loginDropdown.addEventListener('click', e => e.stopPropagation());
+    document.body.addEventListener('click', function(){
+      loginDropdown.classList.remove('open');
+    });
+    // Show overlay pages for Login/SignUp
+    const loginPage = document.getElementById('login-page');
+    const signupPage = document.getElementById('signup-page');
+    function hideAllPages() {
+      loginPage.classList.remove('active');
+      signupPage.classList.remove('active');
+    }
+    loginMenuBtn.addEventListener('click', function(e){
+      hideAllPages();
+      loginDropdown.classList.remove('open');
+      loginPage.classList.add('active');
+    });
+    signupMenuBtn.addEventListener('click', function(e){
+      hideAllPages();
+      loginDropdown.classList.remove('open');
+      signupPage.classList.add('active');
+    });
+    document.getElementById('close-login').addEventListener('click', function() {
+      loginPage.classList.remove('active');
+    });
+    document.getElementById('close-signup').addEventListener('click', function() {
+      signupPage.classList.remove('active');
+    });
+    // For demo: Hide overlays when clicking outside form area
+    loginPage.addEventListener('click', function(e){
+      if(e.target === loginPage) loginPage.classList.remove('active');
+    });
+    signupPage.addEventListener('click', function(e){
+      if(e.target === signupPage) signupPage.classList.remove('active');
+    });
+    // For demo: alert on form submit
+    document.getElementById('login-page-form').addEventListener('submit', function(e){
+      e.preventDefault(); alert('Logged in! (demo)'); loginPage.classList.remove('active');
+    });
+    document.getElementById('signup-page-form').addEventListener('submit', function(e){
+      e.preventDefault(); alert('Signed up! (demo)'); signupPage.classList.remove('active');
+    });
+
+    // LANDING GET STARTED to APP and BACK
+    const getStartedBtn = document.getElementById('get-started-btn');
+    const landingContent = document.getElementById('landing-content');
+    const todoListContent = document.getElementById('todo-list-content');
+    const backBtn = document.getElementById('back-btn');
+    if (getStartedBtn) {
+      getStartedBtn.addEventListener('click', function() {
+        landingContent.style.display = 'none';
+        todoListContent.style.display = 'block';
+        backBtn.style.display = 'flex';
+      });
+    }
+    if (backBtn) {
+      backBtn.addEventListener('click', function() {
+        todoListContent.style.display = 'none';
+        landingContent.style.display = 'flex';
+        backBtn.style.display = 'none';
+      });
+    }
+    // TODO LIST LOGIC
+    const todoForm = document.getElementById('todo-form');
+    const todoInput = document.getElementById('todo-input');
+    const todoList = document.getElementById('todo-list');
+    const clearCompletedBtn = document.getElementById('clear-completed');
+    let todos = JSON.parse(localStorage.getItem('todos-demo') || '[]');
+    renderTodos();
+    if (todoForm) todoForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      const text = todoInput.value.trim();
+      if (text){
+        todos.push({ text, completed: false });
+        todoInput.value = '';
+        saveTodos();
+        renderTodos();
+      }
+    });
+    function renderTodos() {
+      if (!todoList) return;
+      todoList.innerHTML = '';
+      todos.forEach((todo, idx) => {
+        const li = document.createElement('li');
+        if (todo.completed) li.classList.add('completed');
+        li.innerHTML = `
+          <span class="task-text">${todo.text}</span>
+          <span class="todo-btns">
+            <button title="Complete" onclick="completeTodo(${idx})">
+              <span class="material-icons green">check_circle</span>
+            </button>
+            <button title="Delete" onclick="deleteTodo(${idx})">
+              <span class="material-icons green">delete</span>
+            </button>
+          </span>
+        `;
+        todoList.appendChild(li);
+      });
+    }
+    window.completeTodo = function(idx){
+      todos[idx].completed = !todos[idx].completed;
+      saveTodos();
+      renderTodos();
+    };
+    window.deleteTodo = function(idx){
+      todos.splice(idx,1);
+      saveTodos();
+      renderTodos();
+    };
+    if (clearCompletedBtn) clearCompletedBtn.addEventListener('click', function(){
+      todos = todos.filter(todo=>!todo.completed);
+      saveTodos();
+      renderTodos();
+    });
+    function saveTodos() {
+      localStorage.setItem('todos-demo', JSON.stringify(todos));
+    }
+  </script>
+</body>
+</html>
